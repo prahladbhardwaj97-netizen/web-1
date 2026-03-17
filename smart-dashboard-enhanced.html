@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Dashboard Pro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      color: #fff;
+    }
+    
+    header {
+      background: linear-gradient(90deg, #0f3460 0%, #e94560 100%);
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(233, 69, 96, 0.3);
+    }
+    
+    header h1 {
+      font-size: 2rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+    
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #e94560; }
+      to { text-shadow: 0 0 20px #e94560, 0 0 30px #e94560; }
+    }
+    
+    .datetime {
+      font-size: 0.9rem;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+    
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      padding: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    .card {
+      background: linear-gradient(145deg, #1f2937 0%, #111827 100%);
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid rgba(233, 69, 96, 0.2);
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 50px rgba(233, 69, 96, 0.2);
+    }
+    
+    .card h3 {
+      color: #e94560;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .card h3::before {
+      content: '●';
+      font-size: 0.8rem;
+    }
+    
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #00d9ff;
+      text-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+    }
+    
+    .stat-label {
+      color: #9ca3af;
+      font-size: 0.9rem;
+      margin-top: 5px;
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: #374151;
+      border-radius: 4px;
+      margin-top: 15px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e94560, #00d9ff);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    
+    .chart-container {
+      height: 120px;
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      padding-top: 10px;
+    }
+    
+    .bar {
+      flex: 1;
+      background: linear-gradient(180deg, #e94560 0%, #0f3460 100%);
+      border-radius: 4px 4px 0 0;
+      transition: height 0.5s ease;
+      min-height: 5px;
+    }
+    
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      background: rgba(16, 185, 129, 0.2);
+      border-radius: 20px;
+      color: #10b981;
+    }
+    
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+    
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    
+    .metric {
+      text-align: center;
+      padding: 10px;
+      background: rgba(0, 217, 255, 0.1);
+      border-radius: 8px;
+    }
+    
+    .metric-value {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #00d9ff;
+    }
+    
+    .metric-label {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+    
+    .notification {
+      background: linear-gradient(90deg, #e94560, #0f3460);
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #6b7280;
+      font-size: 0.85rem;
+    }
+    
+    .icon {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      header h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📊 Smart Dashboard Pro</h1>
+    <div class="datetime" id="datetime"></div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h3>👥 Attendance</h3>
+      <div class="stat-value" id="attendance">0</div>
+      <div class="stat-label">Students Present Today</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="attendance-progress" style="width: 0%"></div>
+      </div>
+      <div class="notification" id="notification">System initialized</div>
+    </div>
+    
+    <div class="card">
+      <h3>💻 System Status</h3>
+      <div class="status-indicator">
+        <span class="status-dot"></span>
+        <span>All Systems Active</span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-value" id="cpu">0%</div>
+          <div class="metric-label">CPU Usage</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="memory">0%</div>
+          <div class="metric-label">Memory</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="uptime">0h</div>
+          <div class="metric-label">Uptime</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="requests">0</div>
+          <div class="metric-label">Requests</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h3>📈 Performance Chart</h3>
+      <div class="chart-container" id="chart"></div>
+      <div class="metrics-grid" style="margin-top: 15px;">
+        <div class="metric">
+          <div class="metric-value" id="avg-performance">0%</div>
+          <div class="metric-label">Avg Performance</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="peak-time">--</div>
+          <div class="metric-label">Peak Time</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h3>🌡️ Environment</h3>
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="metric-value" id="temperature">0°C</div>
+          <div class="metric-label">Temperature</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="humidity">0%</div>
+          <div class="metric-label">Humidity</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="pressure">0 hPa</div>
+          <div class="metric-label">Pressure</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value" id="air-quality">Good</div>
+          <div class="metric-label">Air Quality</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h3>📊 Weekly Overview</h3>
+      <div class="chart-container" id="weekly-chart"></div>
+      <div class="stat-label" style="margin-top: 10px;">Last 7 Days Performance</div>
+    </div>
+    
+    <div class="card">
+      <h3>🔔 Recent Alerts</h3>
+      <div id="alerts-list">
+        <div class="notification">✓ System check completed</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="footer">
+    <p>Smart Dashboard Pro v2.0 | Powered by AI | Last Updated: <span id="last-update"></span></p>
+  </div>
+
+  <script>
+    // Initialize data
+    let attendanceCount = 50;
+    let cpuUsage = 45;
+    let memoryUsage = 62;
+    let uptime = 0;
+    let totalRequests = 1247;
+    let chartData = [30, 45, 60, 40, 70, 55, 80];
+    let weeklyData = [65, 72, 68, 80, 75, 85, 90];
+    let temperature = 22;
+    let humidity = 45;
+    let pressure = 1013;
+    const alerts = [
+      "✓ System check completed",
+      "✓ Backup created successfully",
+      "✓ Security scan passed",
+      "✓ Network optimal"
+    ];
+    let alertIndex = 0;
+
+    // Update DateTime
+    function updateDateTime() {
+      const now = new Date();
+      const options = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      };
+      document.getElementById('datetime').textContent = now.toLocaleDateString('en-US', options);
+      document.getElementById('last-update').textContent = now.toLocaleTimeString();
+    }
+
+    // Update Attendance
+    function updateAttendance() {
+      const change = Math.floor(Math.random() * 7) - 3;
+      attendanceCount = Math.max(30, Math.min(60, attendanceCount + change));
+      
+      document.getElementById('attendance').textContent = attendanceCount;
+      document.getElementById('attendance-progress').style.width = (attendanceCount / 60 * 100) + '%';
+      
+      // Random notifications
+      const notifications = [
+        "New student checked in",
+        "Student checked out",
+        "Attendance stable",
+        "Peak hours approaching",
+        "System synchronized"
+      ];
+      if (Math.random() > 0.7) {
+        document.getElementById('notification').textContent = notifications[Math.floor(Math.random() * notifications.length)];
+      }
+    }
+
+    // Update System Status
+    function updateSystemStatus() {
+      cpuUsage = Math.max(20, Math.min(90, cpuUsage + Math.floor(Math.random() * 15) - 7));
+      memoryUsage = Math.max(40, Math.min(85, memoryUsage + Math.floor(Math.random() * 10) - 5));
+      uptime += 0.5;
+      totalRequests += Math.floor(Math.random() * 20);
+      
+      document.getElementById('cpu').textContent = cpuUsage + '%';
+      document.getElementById('memory').textContent = memoryUsage + '%';
+      document.getElementById('uptime').textContent = Math.floor(uptime) + 'h';
+      document.getElementById('requests').textContent = totalRequests.toLocaleString();
+    }
+
+    // Update Performance Chart
+    function updatePerformanceChart() {
+      chartData = chartData.map(v => Math.max(20, Math.min(95, v + Math.floor(Math.random() * 20) - 10)));
+      
+      const chartContainer = document.getElementById('chart');
+      chartContainer.innerHTML = chartData.map((value, index) => 
+        `<div class="bar" style="height: ${value}%" title="Day ${index + 1}: ${value}%"></div>`
+      ).join('');
+      
+      const avg = Math.round(chartData.reduce((a, b) => a + b, 0) / chartData.length);
+      document.getElementById('avg-performance').textContent = avg + '%';
+      
+      const peakIndex = chartData.indexOf(Math.max(...chartData));
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      document.getElementById('peak-time').textContent = days[peakIndex];
+    }
+
+    // Update Weekly Chart
+    function updateWeeklyChart() {
+      const chartContainer = document.getElementById('weekly-chart');
+      chartContainer.innerHTML = weeklyData.map((value, index) => 
+        `<div class="bar" style="height: ${value}%; background: linear-gradient(180deg, #00d9ff 0%, #0f3460 100%)" 
+              title="Day ${index + 1}: ${value}%"></div>`
+      ).join('');
+    }
+
+    // Update Environment
+    function updateEnvironment() {
+      temperature = Math.round((temperature + (Math.random() * 2 - 1)) * 10) / 10;
+      humidity = Math.max(30, Math.min(70, humidity + Math.floor(Math.random() * 6) - 3));
+      pressure = Math.round((pressure + (Math.random() * 4 - 2)) * 10) / 10;
+      
+      document.getElementById('temperature').textContent = temperature.toFixed(1) + '°C';
+      document.getElementById('humidity').textContent = humidity + '%';
+      document.getElementById('pressure').textContent = pressure + ' hPa';
+      
+      const airQualities = ['Good', 'Moderate', 'Good', 'Excellent'];
+      document.getElementById('air-quality').textContent = airQualities[Math.floor(Math.random() * airQualities.length)];
+    }
+
+    // Update Alerts
+    function updateAlerts() {
+      if (Math.random() > 0.8) {
+        alertIndex = (alertIndex + 1) % alerts.length;
+        const alertsList = document.getElementById('alerts-list');
+        const newAlert = document.createElement('div');
+        newAlert.className = 'notification';
+        newAlert.textContent = alerts[alertIndex];
+        alertsList.insertBefore(newAlert, alertsList.firstChild);
+        
+        // Keep only last 3 alerts
+        while (alertsList.children.length > 3) {
+          alertsList.removeChild(alertsList.lastChild);
+        }
+      }
+    }
+
+    // Initialize charts
+    updatePerformanceChart();
+    updateWeeklyChart();
+
+    // Update intervals
+    setInterval(updateDateTime, 1000);
+    setInterval(updateAttendance, 2000);
+    setInterval(updateSystemStatus, 3000);
+    setInterval(updatePerformanceChart, 4000);
+    setInterval(updateEnvironment, 5000);
+    setInterval(updateAlerts, 6000);
+
+    // Initial calls
+    updateDateTime();
+    updateAttendance();
+    updateSystemStatus();
+    updateEnvironment();
+  </script>
+</body>
+</html>
+

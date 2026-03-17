@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Event Dashboard</title>
+<link rel="stylesheet" href="smart_event_dashboard.css">
+<style>
+    body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: linear-gradient(135deg, #6dd5ed, #2193b0);
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: white;
+    margin-bottom: 30px;
+}
+
+.container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.card {
+    background: #f5f5f5;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    width: 400px;
+}
+.card h2 {
+    margin-top: 0;
+    color: #5a67d8;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 8px;
+    margin: 8px 0 15px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #38b2ac;
+    color: white;
+    cursor: pointer;
+    width: 100%;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #319795;
+}
+
+.event-card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.event-card h3 {
+    margin: 0 0 5px 0;
+}
+
+.event-card button {
+    margin-top: 10px;
+    background: #e53e3e;
+}
+
+.event-card button:hover {
+    background: #c53030;
+}
+
+.button-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.button-row button {
+    width: 50%;
+}
+
+.dom-demo {
+    margin-top: 30px;
+    background: #f5f5f5;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    max-width: 820px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#keyDisplay {
+    margin-top: 15px;
+    padding: 10px;
+    background: white;
+    border-radius: 6px;
+}
+</style>
+</head>
+<body>
+
+<h1> Smart Event Dashboard</h1>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Add New Event</h2>
+        <form id="eventForm">
+            <label>Event Title:</label>
+            <input type="text" id="title" required>
+
+            <label>Event Date:</label>
+            <input type="date" id="date" required>
+
+            <label>Category:</label>
+            <select id="category">
+                <option>Conference</option>
+                <option>Workshop</option>
+                <option>Festival</option>
+                <option>Meeting</option>
+            </select>
+
+            <label>Description:</label>
+            <textarea id="description"></textarea>
+
+            <button type="submit">Add Event</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>My Events</h2>
+
+        <div class="button-row">
+            <button id="clearEvents">Clear All Events</button>
+            <button id="addSample">Add Sample Events</button>
+        </div>
+
+        <div id="eventsContainer">
+            <p>No events yet. Add your first event!</p>
+        </div>
+    </div>
+
+</div>
+
+<div class="dom-demo">
+    <h2>DOM Manipulation Demo</h2>
+    <div id="keyDisplay"><strong>You Pressed:</strong> None</div>
+</div>
+
+<script>
+    const eventForm = document.getElementById("eventForm");
+    const titleInput = document.getElementById("title");
+    const dateInput = document.getElementById("date");
+    const categoryInput = document.getElementById("category");
+    const descriptionInput = document.getElementById("description");
+
+    const eventsContainer = document.getElementById("eventsContainer");
+    const clearBtn = document.getElementById("clearEvents");
+    const sampleBtn = document.getElementById("addSample");
+    const keyDisplay = document.getElementById("keyDisplay");
+
+    let events = JSON.parse(localStorage.getItem("events")) || [];
+
+    function saveEvents() {
+        localStorage.setItem("events", JSON.stringify(events));
+    }
+
+    function renderEvents() {
+        eventsContainer.innerHTML = "";
+
+        if (events.length === 0) {
+            eventsContainer.innerHTML = "<p>No events yet. Add your first event!</p>";
+            return;
+        }
+
+        events.forEach((event, index) => {
+            const card = document.createElement("div");
+            card.classList.add("event-card");
+
+            card.innerHTML = `
+                <h3>${event.title}</h3>
+                <p><strong>Date:</strong> ${event.date}</p>
+                <p><strong>Category:</strong> ${event.category}</p>
+                <p>${event.description}</p>
+                <button onclick="deleteEvent(${index})">Delete</button>
+            `;
+
+            eventsContainer.appendChild(card);
+        });
+    }
+
+    eventForm.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const newEvent = {
+            title: titleInput.value,
+            date: dateInput.value,
+            category: categoryInput.value,
+            description: descriptionInput.value
+        };
+
+        events.push(newEvent);
+        saveEvents();
+        renderEvents();
+        eventForm.reset();
+    });
+
+    function deleteEvent(index) {
+        events.splice(index, 1);
+        saveEvents();
+        renderEvents();
+    }
+
+    clearBtn.addEventListener("click", function() {
+        events = [];
+        saveEvents();
+        renderEvents();
+    });
+
+    sampleBtn.addEventListener("click", function() {
+        const sampleEvents = [
+            {
+                title: "Tech Conference 2026",
+                date: "2026-02-10",
+                category: "Conference",
+                description: "Annual technology innovation conference."
+            },
+            {
+                title: "Music Festival",
+                date: "2026-03-15",
+                category: "Festival",
+                description: "Outdoor music festival."
+            },
+            {
+                title: "AI Workshop",
+                date: "2026-04-20",
+                category: "Workshop",
+                description: "Hands-on AI and ML workshop."
+            }
+        ];
+
+        events = events.concat(sampleEvents);
+        saveEvents();
+        renderEvents();
+    });
+
+    document.addEventListener("keydown", function(event) {
+        keyDisplay.innerHTML = "<strong>You Pressed:</strong> " + event.key;
+    });
+
+    renderEvents();
+</script>
+
+
+</body>
+</html>
